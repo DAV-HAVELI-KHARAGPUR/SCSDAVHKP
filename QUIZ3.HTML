@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Class X IT (402) Timed Quiz</title>
+
+<style>
+body{font-family:Arial;background:#f4f6f8;padding:20px;}
+.container{max-width:900px;margin:auto;background:#fff;padding:25px;border-radius:8px}
+h2{text-align:center}
+.question{margin-top:20px}
+label{display:block;margin:5px 0;padding:4px;border-radius:4px}
+.correct{background:#c8e6c9;font-weight:bold}
+.wrong{background:#ffcdd2;font-weight:bold}
+button{padding:10px 20px;margin-top:20px;font-size:16px}
+#timer{font-size:18px;font-weight:bold;color:#d32f2f;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>CLASS X – IT (402) ONLINE QUIZ</h2>
+
+<!-- SETTINGS -->
+<div id="setup">
+<label><b>Select Topic:</b>
+<select id="topic">
+<option value="">--Select Topic--</option>
+<option>Communication Skills</option>
+<option>Self Management Skills</option>
+<option>ICT Skills</option>
+<option>Entrepreneurial Skills</option>
+<option>Digital Documentation</option>
+</select>
+</label>
+
+<label><b>Select Time Per Question:</b>
+<select id="timePerQ">
+<option value="">--Select Time--</option>
+<option value="30">30 Seconds</option>
+<option value="45">45 Seconds</option>
+<option value="60">60 Seconds</option>
+</select>
+</label>
+
+<button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+<div id="timer"></div>
+<div id="qbox"></div>
+<button onclick="nextQuestion()">Next</button>
+</div>
+
+<div id="result"></div>
+</div>
+
+<script>
+const questions = [
+["Full form of IT?",["Information Technology","Internet Tool","Internal Tech","Info Tool"],0],
+["CPU stands for?",["Central Program Unit","Central Processing Unit","Computer Power Unit","Control Program Unit"],1],
+["Shortcut to copy?",["Ctrl+V","Ctrl+C","Ctrl+X","Ctrl+Z"],1],
+["HTML is used for?",["Web pages","Video editing","OS","Gaming"],0],
+["Virus is a?",["Hardware","Utility","Malicious Program","Antivirus"],2]
+];
+
+let index=0, score=0, timer, timeLeft, perQTime, answeredTimeOver=false;
+
+function startQuiz(){
+if(!topic.value || !timePerQ.value){
+alert("Please select topic and time");
+return;
+}
+perQTime=parseInt(timePerQ.value);
+document.getElementById("setup").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+loadQuestion();
+}
+
+function loadQuestion(){
+answeredTimeOver=false;
+timeLeft=perQTime;
+document.getElementById("timer").innerText="Time Left: "+timeLeft+" sec";
+
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("timer").innerText="Time Left: "+timeLeft+" sec";
+if(timeLeft<=0){
+answeredTimeOver=true;
+clearInterval(timer);
+document.getElementById("timer").innerText="⏰ Time Over!";
+}
+},1000);
+
+const q=questions[index];
+let html=`<div class="question"><b>Q${index+1}. ${q[0]}</b>`;
+q[1].forEach((op,i)=>{
+html+=`<label><input type="radio" name="opt" value="${i}"> ${op}</label>`;
+});
+html+=`</div>`;
+document.getElementById("qbox").innerHTML=html;
+}
+
+function nextQuestion(){
+clearInterval(timer);
+const opts=document.getElementsByName("opt");
+let selected=-1;
+opts.forEach((o,i)=>{if(o.checked)selected=i;});
+
+opts.forEach((o,i)=>{
+o.disabled=true;
+const lbl=o.parentElement;
+if(i===questions[index][2]) lbl.classList.add("correct");
+if(i===selected && i!==questions[index][2]) lbl.classList.add("wrong");
+});
+
+if(selected===questions[index][2]){
+score+= answeredTimeOver ? 0.5 : 1;
+}
+
+index++;
+if(index<questions.length){
+setTimeout(loadQuestion,1200);
+}else{
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").innerHTML=
+`<h2>Final Score: ${score} / ${questions.length}</h2>`;
+}
+}
+</script>
+
+</body>
+</html>
